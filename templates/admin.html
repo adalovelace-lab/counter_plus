@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Админ панель</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="/static/css/styles.css" rel="stylesheet">
+    <style> body { display: block; height: auto; padding-top: 20px; } </style>
+</head>
+<body class="bg-light">
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-shield-lock-fill me-2 text-primary"></i>Администрирование</h2>
+        <div>
+            <a href="/" class="btn btn-outline-secondary me-2">В систему</a>
+            <a href="/logout" class="btn btn-danger">Выйти</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Пользователи системы</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">ID</th>
+                                <th>Логин</th>
+                                <th>Роль</th>
+                                <th>Дата создания</th>
+                                <th class="text-end pe-4">Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in users %}
+                            <tr>
+                                <td class="ps-4">{{ u.id }}</td>
+                                <td class="fw-bold">{{ u.username }}</td>
+                                <td>
+                                    {% if u.role == 'admin' %}
+                                    <span class="badge bg-primary">Admin</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">User</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted small">{{ u.created_at }}</td>
+                                <td class="text-end pe-4">
+                                    {% if u.username != 'admin' and u.id != user.id %}
+                                    <button onclick="deleteUser({{ u.id }})" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Новый пользователь</h5>
+                </div>
+                <div class="card-body">
+                    <form action="/admin/create-user" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Логин</label>
+                            <input type="text" name="username" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Пароль</label>
+                            <input type="password" name="password" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Роль</label>
+                            <select name="role" class="form-select">
+                                <option value="user">Пользователь</option>
+                                <option value="admin">Администратор</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-person-plus-fill me-2"></i>Создать
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function deleteUser(id) {
+    if (!confirm('Удалить пользователя?')) return;
+    
+    const res = await fetch(`/admin/delete-user/${id}`, { method: 'POST' });
+    if (res.ok) {
+        location.reload();
+    } else {
+        alert("Ошибка удаления");
+    }
+}
+</script>
+</body>
+</html>

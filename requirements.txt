@@ -1,0 +1,15 @@
+fastapi[all]
+python-multipart
+jinja2
+httpx
+numpy
+sentence-transformers
+pymupdf
+python-docx
+weasyprint
+markdown
+pydantic-settings
+nltk
+sqlite-vec
+passlib[bcrypt]
+python-jose
